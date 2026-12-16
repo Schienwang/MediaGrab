@@ -43,7 +43,8 @@ click.
 |---|---|---|---|
 | X / Twitter | ✅ | ✅ original size | — |
 | Instagram / Threads | ✅ | ✅ incl. carousels, bulk | — |
-| TikTok / Douyin | ✅ no-watermark first | ✅ covers & photo posts | ✅ |
+| TikTok | ✅ no-watermark first | ✅ covers & photo posts | ✅ |
+| Douyin | ✅ no-watermark first | ✅ covers & photo posts | ✅ |
 | Bilibili | ✅ | ✅ | ✅ |
 | Kuaishou | ✅ | ✅ | ✅ |
 | Xiaohongshu / Rednote | ✅ | ✅ | ✅ |
