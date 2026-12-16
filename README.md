@@ -63,7 +63,13 @@ Notes:
 - Live recordings save as `.mp4` where possible, otherwise `.flv`
   (plays in IINA/VLC).
 - Sites redesign their pages from time to time; a site that stops working
-  usually needs a small update. Issues and pull requests welcome.
+  usually needs a small update.
+
+## Bug reports
+
+Found a bug, or a site that stopped working? Please report it on X:
+[@schienwang](https://x.com/schienwang) — a screenshot and the page link
+help a lot.
 
 ## Disclaimer
 
