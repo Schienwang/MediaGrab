@@ -42,7 +42,7 @@ click.
 | Site | Video | Images | Live recording |
 |---|---|---|---|
 | X / Twitter | ✅ | ✅ original size | — |
-| Instagram / Threads | ✅ | ✅ incl. carousels, bulk | — |
+| Instagram / Threads / Reels | ✅ | ✅ incl. carousels, bulk | — |
 | TikTok | ✅ no-watermark first | ✅ covers & photo posts | ✅ |
 | Douyin | ✅ no-watermark first | ✅ covers & photo posts | ✅ |
 | Bilibili | ✅ | ✅ | ✅ |
