@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "MediaGrab",
+  "version": "60.0",
+  "description": "Download videos, live streams and original-size images from X, Instagram, Threads, TikTok, Douyin, Bilibili, Kuaishou, Xiaohongshu, Reddit, Vimeo, Pinterest and more. Split audio/video is merged automatically.",
+  "permissions": [
+    "downloads",
+    "webRequest",
+    "tabs",
+    "storage",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "mp4box.bundle.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.instagram.com/*",
+        "*://*.threads.net/*",
+        "*://*.threads.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.douyin.com/*",
+        "*://*.weibo.com/*",
+        "*://*.weibo.cn/*",
+        "*://*.facebook.com/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.pinterest.com/*",
+        "*://*.pinterest.co.uk/*",
+        "*://*.pinterest.ca/*",
+        "*://*.pinterest.com.au/*",
+        "*://*.pinterest.de/*",
+        "*://*.pinterest.fr/*",
+        "*://*.pinterest.es/*",
+        "*://*.pinterest.it/*",
+        "*://*.pinterest.nl/*",
+        "*://*.pinterest.se/*",
+        "*://*.pinterest.jp/*",
+        "*://*.pinterest.kr/*",
+        "*://*.pinterest.pt/*",
+        "*://*.pinterest.ch/*",
+        "*://*.pinterest.at/*",
+        "*://*.pinterest.dk/*",
+        "*://*.pinterest.nz/*",
+        "*://*.pinterest.ie/*",
+        "*://*.pinterest.mx/*",
+        "*://*.pinterest.cl/*",
+        "*://*.pinterest.ph/*",
+        "*://*.xiaohongshu.com/*",
+        "*://*.rednote.com/*"
+      ],
+      "js": [
+        "harvest.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
