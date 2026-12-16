@@ -81,3 +81,5 @@ content creators. The author is not responsible for misuse.
 
 MIT. Bundles [mp4box.js](https://github.com/gpac/mp4box.js) (BSD-3-Clause)
 for in-browser mp4 merging; see `THIRD_PARTY_LICENSES.md`.
+
+Made with Muse.
