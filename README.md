@@ -1,5 +1,7 @@
 # MediaGrab
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A free Chrome extension that adds **⬇ Download** and **⬇ Image** buttons
 next to videos and large images on the page. One click downloads the video
 at the quality you pick, records a live stream, or saves images at original
