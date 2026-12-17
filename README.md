@@ -12,7 +12,7 @@ your browser. No server, no account, no tracking.
 
 ## Install
 
-1. Download `mediagrab-v60.zip` from the
+1. Download `mediagrab-v61.zip` from the
    [Releases](https://github.com/schienwang/MediaGrab/releases) page and unzip it.
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode** (top right).

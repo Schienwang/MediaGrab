@@ -12,7 +12,7 @@
 ## 安装
 
 1. 从 [Releases](https://github.com/schienwang/MediaGrab/releases) 页面下载
-   `mediagrab-v60.zip` 并解压。
+   `mediagrab-v61.zip` 并解压。
 2. 在 Chrome 打开 `chrome://extensions`。
 3. 打开右上角的**开发者模式**。
 4. 点**加载已解压的扩展程序**，选择解压后的文件夹。
