@@ -293,6 +293,39 @@
   }
 
 
+  // Syndication signature (v62): around 2026-12-18 X started
+  // answering plain tweet-result requests with HTTP 403. The embed
+  // widget now sends extra query params derived deterministically
+  // from the tweet id, plus an Origin of platform.twitter.com
+  // (set by the background proxy via DNR; fetch cannot set it).
+  // Method learned from react-tweet PR #229 / ox-content PR #1705
+  // reports; implemented here in our own code.
+  function xSyndicationParams(id) {
+    let seed = 9;
+    for (const c of String(id)) seed = Math.imul(seed ^ c.charCodeAt(0), 9 ** 9);
+    seed ^= seed >>> 9;
+    const rand = () => {
+      let h = (seed += 0x6d2b79f5);
+      h = Math.imul(h ^ (h >>> 15), h | 1);
+      h ^= h + Math.imul(h ^ (h >>> 7), h | 61);
+      return ((h ^ (h >>> 14)) >>> 0) / 2 ** 32;
+    };
+    const byte = () => Math.floor(rand() * 256);
+    const range = (lo, hi) => Number(((byte() * (hi - lo)) / 255 + lo).toFixed(2));
+    const params = {};
+    for (let i = 0; i < range(4, 10); i++) {
+      const name = rand().toString(36).slice(2, 8);
+      const digits = String(Number(id) * byte()).slice(-range(7, 15)).split("e")[0] || "-1";
+      const reversed = [...digits].reverse().join("").replace(/0/g, "");
+      params[name] = (Number(reversed) * Math.PI).toString(36).replace(".", "8");
+    }
+    return params;
+  }
+  function xSyndicationUrl(id) {
+    const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+    const q = new URLSearchParams({ id: String(id), token, ...xSyndicationParams(id) });
+    return "https://cdn.syndication.twimg.com/tweet-result?" + q.toString();
+  }
 
   // X harvest (v34): timeline items sometimes carry no /status/ link
   // in the article (promoted/card/media-grid items), so findTweetId
@@ -4544,7 +4577,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { bestVariant, parseMaster, parseMedia, parseAttrs, variantHasAudio, hlsVariantMenu, ivBytes, decryptAes128, findTweetId, pickMedia, statusIdFromHref, postCodeFromHref, findPostCode, canonicalMediaUrl, dedupeCandidates, matchCandidates, directMp4Url, renditionsBySrc, collectIG, scanEmbeddedIG, carouselChildren, pickCarouselRenditions, posterStem, mediaPathKey, renditionsContainSrc, slideIndexOf, carouselSlideIndex, parseTranslateX, slideIndexFromTransform, rectOverlapRatio, slideIndexFromRects, activeDotIndex, chooseSlideIndex, posterNear, ttUrlList, tiktokRenditions, dedupeTtRenditions, ttQualityLabel, ttEntryBySrc, ttAwemeIdFromStrings, findTtAwemeId, ttDirectUrl, collectTikTokItems, tiktokIdFromHref, tiktokCardFromHref, isTikTokGridPath, isDouyinGridPath, ttGridPath, ttCardButtonsVisible, tiktokImagePostImages, collectTikTokImagePosts, pickTikTokCard, pickTikTokCardAt, extractEmbeddedJson, validateMediaBuffer, wbHttps, weiboRenditions, collectWeiboItems, weiboIdFromHref, fbIdFromHref, fbRenditions, collectFB, scanEmbeddedFB, findFbId, fbIdFromTracking, renditionsByPoster, fbPickerScore, parseDashManifest, codecOf, codecRank, sortIgRenditions, dedupeRenditions, decodeEfgTag, parseMp4Info, matchDetectedToHarvest, pickRecentDetected, mediaDurationOf, pickByDuration, pickDetectedByDuration, igPosterStems, biliBvidFromHref, findBiliBvid, biliDashRenditions, biliLiveRoomIdFromHref, findBiliLiveRoomId, biliLiveStreams, pickBiliLiveStream, biliLiveQnOptions, liveSegId, newLiveSegments, formatElapsed, liveReconnectDelayMs, shouldReconnectLive, parseFlvTags, mergeFlvBuffers, rebaseFmp4Buffer, xPosterKeys, collectXItems, xMediaByPoster, xMediaBySrc, xExternalDomain, xCardInfo, xMediaByDuration, xStreamGroupKey, xDetectedPick, kuaishouIdFromHref, ksLiveFormatOf, collectKsLiveStreams, pickKsLiveEntry, pickKsDetectedLive, recordingButtonText, recordingClickAction, remuxTsToMp4, h264SpsDimensions, segmentKind, classifyHlsParts, sanitizeFmp4Buffer, trimTsBuffer, liveSaveFormatLabel, liveRecordLabel, qualityNameEn, pickMainVideoIndex, mainLiveButtonVisible, isLivePageHost, ttLiveInfoFromHref, ttLiveFormatOf, liveCandidatesFor, ttLiveGear, collectTtLiveStreams, pickTtLiveEntry, xhsLiveInfoFromHref, xhsLiveFormatOf, xhsLiveUrlsFromText, collectXhsLiveStreams, pickXhsLiveEntry, shouldShowButton, alwaysShowHost, redditVideoIdFromUrl, redditHlsUrl, redditIdFromStrings, redditPermalinkFromStrings, parseRedditJson, composedAncestors, collectVideos, pinIdFromHref, pinRenditions, pinPosterOf, collectPin, scanEmbeddedPin, findPinId, vimeoIdFromHref, findVimeoId, vimeoStrictId, vimeoConfigId, vimeoConfigMatches, vimeoRenditions, pickVimeoAnchorRect, vimeoCardVisible, vimeoButtonPos, pickVimeoCard, vimeoHashFromText, parseVimeoPlayerConfig, vimeoImageButtonPos, pickVimeoCover, vimeoCoverFromConfig, parseSrcset, largestSrcsetUrl, originalImageUrl, isImageUrl, bestImageUrl, looksLikeAvatar, isLargeImageState, dedupeImages, collectImageItems, imageExtOf, validateImageBuffer, harvestedPostImages, topMediaFromStack, mediaButtonVisible, clampButtonPos, isPageUrl, imageFormatOf, pickImageAtPoint };
+    module.exports = { bestVariant, parseMaster, parseMedia, parseAttrs, variantHasAudio, hlsVariantMenu, ivBytes, decryptAes128, findTweetId, pickMedia, statusIdFromHref, postCodeFromHref, findPostCode, canonicalMediaUrl, dedupeCandidates, matchCandidates, directMp4Url, renditionsBySrc, collectIG, scanEmbeddedIG, carouselChildren, pickCarouselRenditions, posterStem, mediaPathKey, renditionsContainSrc, slideIndexOf, carouselSlideIndex, parseTranslateX, slideIndexFromTransform, rectOverlapRatio, slideIndexFromRects, activeDotIndex, chooseSlideIndex, posterNear, ttUrlList, tiktokRenditions, dedupeTtRenditions, ttQualityLabel, ttEntryBySrc, ttAwemeIdFromStrings, findTtAwemeId, ttDirectUrl, collectTikTokItems, tiktokIdFromHref, tiktokCardFromHref, isTikTokGridPath, isDouyinGridPath, ttGridPath, ttCardButtonsVisible, tiktokImagePostImages, collectTikTokImagePosts, pickTikTokCard, pickTikTokCardAt, extractEmbeddedJson, validateMediaBuffer, wbHttps, weiboRenditions, collectWeiboItems, weiboIdFromHref, fbIdFromHref, fbRenditions, collectFB, scanEmbeddedFB, findFbId, fbIdFromTracking, renditionsByPoster, fbPickerScore, parseDashManifest, codecOf, codecRank, sortIgRenditions, dedupeRenditions, decodeEfgTag, parseMp4Info, matchDetectedToHarvest, pickRecentDetected, mediaDurationOf, pickByDuration, pickDetectedByDuration, igPosterStems, biliBvidFromHref, findBiliBvid, biliDashRenditions, biliLiveRoomIdFromHref, findBiliLiveRoomId, biliLiveStreams, pickBiliLiveStream, biliLiveQnOptions, liveSegId, newLiveSegments, formatElapsed, liveReconnectDelayMs, shouldReconnectLive, parseFlvTags, mergeFlvBuffers, rebaseFmp4Buffer, xPosterKeys, xSyndicationParams, xSyndicationUrl, collectXItems, xMediaByPoster, xMediaBySrc, xExternalDomain, xCardInfo, xMediaByDuration, xStreamGroupKey, xDetectedPick, kuaishouIdFromHref, ksLiveFormatOf, collectKsLiveStreams, pickKsLiveEntry, pickKsDetectedLive, recordingButtonText, recordingClickAction, remuxTsToMp4, h264SpsDimensions, segmentKind, classifyHlsParts, sanitizeFmp4Buffer, trimTsBuffer, liveSaveFormatLabel, liveRecordLabel, qualityNameEn, pickMainVideoIndex, mainLiveButtonVisible, isLivePageHost, ttLiveInfoFromHref, ttLiveFormatOf, liveCandidatesFor, ttLiveGear, collectTtLiveStreams, pickTtLiveEntry, xhsLiveInfoFromHref, xhsLiveFormatOf, xhsLiveUrlsFromText, collectXhsLiveStreams, pickXhsLiveEntry, shouldShowButton, alwaysShowHost, redditVideoIdFromUrl, redditHlsUrl, redditIdFromStrings, redditPermalinkFromStrings, parseRedditJson, composedAncestors, collectVideos, pinIdFromHref, pinRenditions, pinPosterOf, collectPin, scanEmbeddedPin, findPinId, vimeoIdFromHref, findVimeoId, vimeoStrictId, vimeoConfigId, vimeoConfigMatches, vimeoRenditions, pickVimeoAnchorRect, vimeoCardVisible, vimeoButtonPos, pickVimeoCard, vimeoHashFromText, parseVimeoPlayerConfig, vimeoImageButtonPos, pickVimeoCover, vimeoCoverFromConfig, parseSrcset, largestSrcsetUrl, originalImageUrl, isImageUrl, bestImageUrl, looksLikeAvatar, isLargeImageState, dedupeImages, collectImageItems, imageExtOf, validateImageBuffer, harvestedPostImages, topMediaFromStack, mediaButtonVisible, clampButtonPos, isPageUrl, imageFormatOf, pickImageAtPoint };
   }
   function validateMediaBuffer(buffer) {
     const b = new Uint8Array(buffer.slice(0, 64));
@@ -4687,6 +4720,7 @@
     } finally { if (timer) clearTimeout(timer); }
   }
   function portProxyFetch(url, range, referer, opts) {
+    const originOverride = opts && opts.origin ? String(opts.origin) : null;
     return new Promise((resolve, reject) => {
       let port;
       if (!extAlive() || typeof chrome.runtime.connect !== "function") {
@@ -4730,6 +4764,7 @@
         done(reject, friendly(new Error(err ? err.message : "Background connection lost; refresh the page and retry")));
       });
       try { port.postMessage({ url, range: range || null, referer: referer || null,
+        origin: originOverride,
         timeoutMs: (opts && (opts.deadline || opts.perTryMs)) ? capMs : null }); }
       catch (err) { done(reject, friendly(err)); }
     });
@@ -8155,8 +8190,8 @@
           let syndicationErr = null;
           if (!media && tweetId) {
             try {
-              const token = ((Number(tweetId) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
-              const data = await (await fetchOk(`https://cdn.syndication.twimg.com/tweet-result?id=${tweetId}&token=${token}`)).json();
+              const data = await (await fetchOk(xSyndicationUrl(tweetId),
+                { origin: "https://platform.twitter.com" })).json();
               const medias = (data.mediaDetails || []).filter((m) => m.video_info);
               if (!medias.length) throw new Error("This post has no downloadable video");
               const onDetail = /\/status\/\d+/.test(location.pathname);

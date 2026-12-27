@@ -151,7 +151,11 @@ chrome.runtime.onConnect.addListener((port) => {
       // Douyin/TikTok CDNs 403 without a site Referer; fetch() cannot
       // set it (forbidden header), so a session DNR rule rewrites it
       // for this one host during the proxy fetch.
-      if (msg.referer && chrome.declarativeNetRequest) {
+      // v62: X syndication requires Origin platform.twitter.com;
+      // msg.origin overrides the page referer/origin pair.
+      const hdrOrigin = msg.origin || (msg.referer ? msg.referer.replace(/\/$/, "") : null);
+      const hdrReferer = msg.origin ? msg.origin + "/" : msg.referer;
+      if (hdrReferer && chrome.declarativeNetRequest) {
         try {
           ruleId = 900000 + Math.floor(Math.random() * 90000);
           // Never let rule setup hang a live fetch (v60).
@@ -161,8 +165,8 @@ chrome.runtime.onConnect.addListener((port) => {
             addRules: [{
               id: ruleId, priority: 1,
               action: { type: "modifyHeaders", requestHeaders: [
-                { header: "referer", operation: "set", value: msg.referer },
-                { header: "origin", operation: "set", value: msg.referer.replace(/\/$/, "") },
+                { header: "referer", operation: "set", value: hdrReferer },
+                { header: "origin", operation: "set", value: hdrOrigin },
               ] },
               condition: { urlFilter: "||" + new URL(msg.url).hostname + "/", resourceTypes: ["xmlhttprequest", "other"] },
             }],
