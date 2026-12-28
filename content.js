@@ -5780,21 +5780,31 @@
     }
     return out;
   }
+  // Restore the idle label after a save finishes (v63): the
+  // generic path (e.g. Xiaohongshu normal video) never reset it,
+  // so the button stayed on "Downloading…" after a good download.
+  function resetBtnLabel(btn) {
+    if (btn && !btn.dataset.vdRecording) {
+      btn.textContent = btn.dataset.vdLabel || "⬇ Download";
+    }
+  }
   async function fetchSave(url, name, btn, mirrors) {
     btn.textContent = "Downloading…";
-    const tries = [...new Set([url, ...(mirrors || [])])];
-    let lastErr;
-    for (const u of tries) {
-      try {
-        const buffer = await (await fetchOk(u)).arrayBuffer();
-        const bad = validateMediaBuffer(buffer);
-        if (bad) throw new Error(bad);
-        saveBlob(new Blob([buffer], { type: "video/mp4" }), name);
-        return;
-      } catch (err) { lastErr = err; }
-    }
-    const msg = friendly(lastErr).message;
-    throw new Error(msg.includes("refresh the page and retry") ? msg : msg + ", refresh the page and retry");
+    try {
+      const tries = [...new Set([url, ...(mirrors || [])])];
+      let lastErr;
+      for (const u of tries) {
+        try {
+          const buffer = await (await fetchOk(u)).arrayBuffer();
+          const bad = validateMediaBuffer(buffer);
+          if (bad) throw new Error(bad);
+          saveBlob(new Blob([buffer], { type: "video/mp4" }), name);
+          return;
+        } catch (err) { lastErr = err; }
+      }
+      const msg = friendly(lastErr).message;
+      throw new Error(msg.includes("refresh the page and retry") ? msg : msg + ", refresh the page and retry");
+    } finally { resetBtnLabel(btn); }
   }
   // Save a media URL without the background when possible: direct
   // fetch (proxyFetch tries direct first) + blob save needs no
@@ -5802,28 +5812,31 @@
   // extension reload. Background chrome.downloads is only the
   // fallback when direct fetch fails AND the context is alive.
   async function saveUrlDirect(url, name, btn, validateMp4) {
-    if (validateMp4 !== false) {
-      try { await fetchSave(url, name, btn); return; }
-      catch (err) {
-        // Validation failure = wrong content; background would
-        // only save the same wrong file. Network/CORS only.
-        if (!extAlive() || /web page|Wrong format|too small/.test(err.message)) throw friendly(err);
-        await safeSendMessage({ type: "download", url, filename: name });
-        return;
-      }
-    }
-    btn.textContent = "Downloading…";
     try {
-      const buffer = await (await fetchOk(url)).arrayBuffer();
-      const head = new TextDecoder().decode(buffer.slice(0, 64)).toLowerCase();
-      if (buffer.byteLength < 1000 || head.includes("<html") || head.includes("<!doctype")) {
-        throw new Error("Got a web page, not a media file");
+      if (validateMp4 !== false) {
+        try { await fetchSave(url, name, btn); return; }
+        catch (err) {
+          // Validation failure = wrong content; background would
+          // only save the same wrong file. Network/CORS only.
+          if (!extAlive() || /web page|Wrong format|too small/.test(err.message)) throw friendly(err);
+          btn.textContent = "Downloading…";
+          await safeSendMessage({ type: "download", url, filename: name });
+          return;
+        }
       }
-      saveBlob(new Blob([buffer]), name);
-    } catch (err) {
-      if (!extAlive() || /web page/.test(err.message)) throw friendly(err);
-      await safeSendMessage({ type: "download", url, filename: name });
-    }
+      btn.textContent = "Downloading…";
+      try {
+        const buffer = await (await fetchOk(url)).arrayBuffer();
+        const head = new TextDecoder().decode(buffer.slice(0, 64)).toLowerCase();
+        if (buffer.byteLength < 1000 || head.includes("<html") || head.includes("<!doctype")) {
+          throw new Error("Got a web page, not a media file");
+        }
+        saveBlob(new Blob([buffer]), name);
+      } catch (err) {
+        if (!extAlive() || /web page/.test(err.message)) throw friendly(err);
+        await safeSendMessage({ type: "download", url, filename: name });
+      }
+    } finally { resetBtnLabel(btn); }
   }
 
   // Vimeo download by id alone — the card button must work even
