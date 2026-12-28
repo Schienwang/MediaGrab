@@ -8102,11 +8102,16 @@
       }
       btn.style.position = "absolute";
       btn.style.display = "block";
+      // Facebook Reels puts its mute/speaker toggle at the
+      // video's top-left, exactly under our button (v64 user
+      // report) — drop below it on the Reels viewer only.
+      const topOff = /(^|\.)facebook\.com$/.test(location.hostname) &&
+        /^\/reel\//.test(location.pathname) ? 56 : 8;
       if (persistent) {
         // PK pane rects can extend past the viewport / under
         // the chat column; clamp the button into view.
         const pos = clampButtonPos(window.scrollX + r.left + 8,
-          window.scrollY + r.top + 8,
+          window.scrollY + r.top + topOff,
           Math.max(btn.offsetWidth || 0, recording ? 230 : 90), 36,
           window.innerWidth, window.innerHeight,
           window.scrollX, window.scrollY);
@@ -8114,7 +8119,7 @@
         btn.style.top = pos.top + "px";
       } else {
         btn.style.left = window.scrollX + r.left + 8 + "px";
-        btn.style.top = window.scrollY + r.top + 8 + "px";
+        btn.style.top = window.scrollY + r.top + topOff + "px";
       }
       if (coverBtn) {
         // Retain cover URL before playback replaces the poster.

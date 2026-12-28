@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MediaGrab",
-  "version": "63.0",
+  "version": "64.0",
   "description": "Download videos, live streams and original-size images from X, Instagram, Threads, TikTok, Douyin, Bilibili, Kuaishou, Xiaohongshu, Reddit, Vimeo, Pinterest and more. Split audio/video is merged automatically.",
   "permissions": [
     "downloads",
